@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.7.3"
+APP_VERSION = "0.8.0"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -303,7 +303,14 @@ def build_ctx(p: dict) -> dict:
     }
 
 
+def go_auth():
+    st.session_state["auth_notice"] = ("info", f"{CATS[st.session_state.get('cat_sel')][1]} 풀이는 회원가입(또는 로그인) 후 볼 수 있어요. "
+                                       "가입할 때 입력한 생년월일로 바로 풀이해 드립니다.")
+    st.switch_page(PAGES["auth"])
+
+
 def reset_ctx():
+    st.session_state.pop("intro_done", None)  # 운세 소개 영상을 다시 보여 주기 위해
     st.session_state.pop("ctx", None)  # 다른 운세로 갈 때 입력 정보 초기화(회원은 내 정보에서 자동 적용)
 
 
@@ -325,6 +332,8 @@ def pick_cards():
                 if st.button("이분께 묻기  →", key=f"pick_{cat}", type="primary", width="stretch"):
                     reset_ctx()
                     st.session_state["cat_sel"] = cat
+                    if not user():  # 로그인 전에는 회원가입으로 안내(가입·로그인 후 이 운세가 바로 열림)
+                        go_auth()
                     st.rerun()
 
 
@@ -359,6 +368,8 @@ def home():
     sel = st.session_state.get("cat_sel")
     if sel not in cats:
         sel = None
+    if sel and not user():
+        go_auth()
 
     if not sel:
         st.markdown(theme.hero_html(service_name()), unsafe_allow_html=True)
@@ -370,7 +381,20 @@ def home():
         reset_ctx()
         st.session_state["cat_sel"] = None
         st.rerun()
+    vid = ch.custom_video(sel)
+    if vid and not st.session_state.get("intro_done"):
+        # 운세 소개 영상(소리 포함 자동재생). 브라우저가 자동재생을 막으면 재생 버튼을 눌러 주세요.
+        _, mid, _ = st.columns([1, 1, 1])
+        with mid:
+            st.video(vid, autoplay=True, muted=False)
+            if st.button("운세 확인하기", key="intro_go", type="primary", width="stretch"):
+                st.session_state["intro_done"] = True
+                st.rerun()
+        return
+
     p = ch.PERSONAS[sel]
+    if vid:  # 영상을 본 뒤에는 인물 사진을 크게 보여 줍니다
+        st.markdown(ch.portrait_html(sel, "4 / 3"), unsafe_allow_html=True)
     c1, c2 = st.columns([1, 6])
     c1.markdown(ch.avatar_html(sel, 64), unsafe_allow_html=True)
     c2.markdown(f'<div class="pname" style="margin-top:0">{p["name"]}</div><div class="ptitle">{p["title"]}</div>'

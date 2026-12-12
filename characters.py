@@ -164,6 +164,15 @@ def custom_image(cat: str):
     return None
 
 
+def custom_video(cat: str):
+    """인물 소개 영상(commute.mp4 등). static/characters 또는 저장소 맨 바깥에서 찾습니다."""
+    for base in (IMG_DIR, Path(__file__).parent):
+        p = base / f"{cat}.mp4"
+        if p.exists():
+            return str(p)
+    return None
+
+
 def portrait_html(cat: str, ratio: str = "4 / 3", extra_style: str = "") -> str:
     """카드용 큰 초상화(HTML). 줄바꿈·들여쓰기 없이 한 줄로 반환."""
     img = custom_image(cat)

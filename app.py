@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.8.3"
+APP_VERSION = "0.8.4"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -401,7 +401,7 @@ def home():
         st.markdown(IMMERSIVE_CSS, unsafe_allow_html=True)
         with st.container(key="intro_wrap"):
             if vid:
-                st.video(vid, autoplay=True, muted=False)  # 소리 포함. 브라우저가 막으면 재생 버튼을 눌러 주세요.
+                st.video(vid, autoplay=True, loop=True, muted=False)  # 소리 포함. 브라우저가 막으면 재생 버튼을 눌러 주세요.
             else:
                 st.markdown(f'<img class="intro-img" src="{ch._image_uri(*img)}"/>', unsafe_allow_html=True)
         if st.button("운세 확인하기", key="intro_go", type="primary", width="stretch"):

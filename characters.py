@@ -155,10 +155,12 @@ def _image_uri(path: str, mtime: float) -> str:
 
 
 def custom_image(cat: str):
-    for ext in EXTS:
-        p = IMG_DIR / f"{cat}.{ext}"
-        if p.exists():
-            return str(p), p.stat().st_mtime
+    # static/characters 폴더를 먼저 보고, 없으면 저장소 맨 바깥(같은 폴더)에 올려 둔 파일도 인정합니다.
+    for base in (IMG_DIR, Path(__file__).parent):
+        for ext in EXTS:
+            p = base / f"{cat}.{ext}"
+            if p.exists():
+                return str(p), p.stat().st_mtime
     return None
 
 

@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.7.2"
+APP_VERSION = "0.7.3"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 

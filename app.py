@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.8.0"
+APP_VERSION = "0.8.1"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -384,7 +384,7 @@ def home():
     vid = ch.custom_video(sel)
     if vid and not st.session_state.get("intro_done"):
         # 운세 소개 영상(소리 포함 자동재생). 브라우저가 자동재생을 막으면 재생 버튼을 눌러 주세요.
-        _, mid, _ = st.columns([1, 1, 1])
+        _, mid, _ = st.columns([1, 3, 1])
         with mid:
             st.video(vid, autoplay=True, muted=False)
             if st.button("운세 확인하기", key="intro_go", type="primary", width="stretch"):

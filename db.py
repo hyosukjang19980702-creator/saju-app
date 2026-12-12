@@ -164,7 +164,7 @@ def create_user(email: str, name: str, pw: str, role: str = "user", verified: bo
     if len(pw) < 8:
         raise ValueError("비밀번호는 8자 이상이어야 합니다.")
     if not name.strip():
-        raise ValueError("이름(닉네임)을 입력해 주세요.")
+        raise ValueError("이름을 입력해 주세요.")
     salt = secrets.token_hex(16)
     existing = query_one("SELECT id, email_verified FROM users WHERE email=:e", e=email)
     if existing:
@@ -249,7 +249,7 @@ def change_password(uid: int, new_pw: str):
 def update_name(uid: int, name: str):
     name = name.strip()
     if not name:
-        raise ValueError("이름(닉네임)을 입력해 주세요.")
+        raise ValueError("이름을 입력해 주세요.")
     execute("UPDATE users SET name=:n WHERE id=:i", n=name[:20], i=uid)
 
 

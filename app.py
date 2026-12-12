@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.7.2"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -565,7 +565,7 @@ def auth_page():
     with tab_up:
         with st.form("signup"):
             email = st.text_input("이메일", key="su_email")
-            name = st.text_input("이름(닉네임)", key="su_name", max_chars=20)
+            name = st.text_input("이름", key="su_name", max_chars=20)
             pw = st.text_input("비밀번호 (8자 이상)", type="password", key="su_pw")
             pw2 = st.text_input("비밀번호 확인", type="password", key="su_pw2")
             st.markdown("**사주 정보** — 한 번 입력해 두면 모든 운세에 자동 적용돼요. (마이페이지 → 내 정보에서 언제든 수정)")
@@ -664,7 +664,7 @@ def mypage():
         st.code(u["email"], language=None)
         st.caption("아이디는 가입한 이메일 주소이며 이 화면에서 변경할 수 없어요.")
         with st.form("rename"):
-            new_name = st.text_input("이름(닉네임)", value=u["name"], max_chars=20)
+            new_name = st.text_input("이름", value=u["name"], max_chars=20)
             if st.form_submit_button("이름 변경", width="stretch"):
                 try:
                     db.update_name(u["id"], new_name)
@@ -849,6 +849,8 @@ def admin_page():
         if payments.mode() == "toss":
             st.write(f"- 서비스 주소(PUBLIC_URL): {public_url() or '❌ 미설정'}")
         st.write(f"- 앱 버전: {APP_VERSION}")
+        st.write("- 인물 이미지: " + " · ".join(
+            f"{CATS[k][1]} {'✅ 적용' if ch.custom_image(k) else '임시 일러스트'}" for k in ch.PERSONAS))
         if st.button("내 이메일로 테스트 메일 보내기", disabled=not mailer.configured()):
             try:
                 mailer.send(me["email"], f"[{service_name()}] 테스트 메일", "이 메일이 보이면 이메일 발송 설정이 정상입니다.")

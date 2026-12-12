@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.8.1"
+APP_VERSION = "0.8.3"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -303,6 +303,18 @@ def build_ctx(p: dict) -> dict:
     }
 
 
+IMMERSIVE_CSS = """
+<style>
+.stApp{background:#000 !important}
+[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"]{display:none !important}
+[data-testid="stMainBlockContainer"],.block-container{padding:0 !important;max-width:100% !important}
+.st-key-intro_wrap video,.st-key-intro_wrap .intro-img{position:fixed !important;inset:0;width:100vw !important;height:100dvh !important;object-fit:cover;object-position:center 20%;z-index:1;background:#000}
+.st-key-intro_go{position:fixed !important;left:6%;width:88% !important;bottom:84px;z-index:5}
+.st-key-intro_go button{height:54px;font-size:18px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+</style>
+"""
+
+
 def go_auth():
     st.session_state["auth_notice"] = ("info", f"{CATS[st.session_state.get('cat_sel')][1]} 풀이는 회원가입(또는 로그인) 후 볼 수 있어요. "
                                        "가입할 때 입력한 생년월일로 바로 풀이해 드립니다.")
@@ -382,14 +394,19 @@ def home():
         st.session_state["cat_sel"] = None
         st.rerun()
     vid = ch.custom_video(sel)
-    if vid and not st.session_state.get("intro_done"):
-        # 운세 소개 영상(소리 포함 자동재생). 브라우저가 자동재생을 막으면 재생 버튼을 눌러 주세요.
-        _, mid, _ = st.columns([1, 3, 1])
-        with mid:
-            st.video(vid, autoplay=True, muted=False)
-            if st.button("운세 확인하기", key="intro_go", type="primary", width="stretch"):
-                st.session_state["intro_done"] = True
-                st.rerun()
+    img = ch.custom_image(sel)
+    if (vid or img) and not st.session_state.get("intro_done"):
+        # 인물만 화면 가득 보여 주는 소개 화면(상단 메뉴·하단 사업자 정보 숨김)
+        st.session_state["_immersive"] = True
+        st.markdown(IMMERSIVE_CSS, unsafe_allow_html=True)
+        with st.container(key="intro_wrap"):
+            if vid:
+                st.video(vid, autoplay=True, muted=False)  # 소리 포함. 브라우저가 막으면 재생 버튼을 눌러 주세요.
+            else:
+                st.markdown(f'<img class="intro-img" src="{ch._image_uri(*img)}"/>', unsafe_allow_html=True)
+        if st.button("운세 확인하기", key="intro_go", type="primary", width="stretch"):
+            st.session_state["intro_done"] = True
+            st.rerun()
         return
 
     p = ch.PERSONAS[sel]
@@ -909,6 +926,8 @@ def legal_page():
 
 
 def footer():
+    if st.session_state.pop("_immersive", False):
+        return  # 인물 소개 화면에서는 사업자 정보를 숨깁니다
     info = {k: biz(k) for k, _ in legal.BUSINESS_FIELDS}
     st.divider()
     names = dict(legal.BUSINESS_FIELDS)

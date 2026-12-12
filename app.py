@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.6.4"
+APP_VERSION = "0.7.0"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -568,6 +568,16 @@ def auth_page():
             name = st.text_input("이름(닉네임)", key="su_name", max_chars=20)
             pw = st.text_input("비밀번호 (8자 이상)", type="password", key="su_pw")
             pw2 = st.text_input("비밀번호 확인", type="password", key="su_pw2")
+            st.markdown("**사주 정보** — 한 번 입력해 두면 모든 운세에 자동 적용돼요. (마이페이지 → 내 정보에서 언제든 수정)")
+            c1, c2 = st.columns(2)
+            su_gender = c1.radio("성별", ["여성", "남성"], horizontal=True, key="su_gender")
+            su_cal = c2.radio("달력", ["양력", "음력"], horizontal=True, key="su_cal")
+            su_bd = st.date_input("생년월일", value=date(1995, 1, 1), min_value=date(1920, 1, 1),
+                                  max_value=date.today(), format="YYYY/MM/DD", key="su_bd")
+            su_leap = st.checkbox("음력 윤달", key="su_leap")
+            su_unknown = st.checkbox("태어난 시간을 몰라요", key="su_unknown")
+            su_bt = st.time_input("태어난 시간", value=time(12, 0), step=60, key="su_bt")
+            su_adj = st.checkbox("진태양시 보정 (-30분)", key="su_adj")
             agree = st.checkbox("이용약관 및 개인정보 수집·이용에 동의합니다. (필수)")
             ok = st.form_submit_button("인증코드 받고 가입하기", type="primary", width="stretch")
         if ok:
@@ -576,11 +586,21 @@ def auth_page():
             elif pw != pw2:
                 st.error("비밀번호 확인이 일치하지 않습니다.")
             else:
+                newp = {"name": name.strip(), "gender": su_gender, "cal": su_cal, "leap": su_leap,
+                        "unknown": su_unknown, "y": su_bd.year, "m": su_bd.month, "d": su_bd.day,
+                        "hh": su_bt.hour, "mm": su_bt.minute, "adj": su_adj}
                 try:
+                    build_ctx(newp)  # 날짜가 올바른지 먼저 확인
                     u = db.create_user(email, name, pw)
                 except ValueError as e:
                     st.error(str(e))
-                else:
+                    u = None
+                except Exception:
+                    st.error("입력하신 생년월일을 확인할 수 없어요. (음력 윤달/날짜를 다시 확인해 주세요)")
+                    u = None
+                if u:
+                    load_profile(u["id"])  # 저장 칸이 없으면 먼저 추가
+                    db.set_profile(u["id"], newp)
                     st.session_state["verify_email"] = u["email"]
                     st.session_state["auth_notice"] = send_code(u["email"], "signup")
                     st.rerun()

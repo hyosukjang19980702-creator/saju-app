@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.8.4"
+APP_VERSION = "0.9.0"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -67,12 +67,11 @@ def doc_text(dk: str, default: str) -> str:
     return txt.replace("{service}", service_name()).replace("{phone}", biz("biz_phone") or "고객센터")
 
 
+ACTIVE_CATS = ["commute"]  # 지금은 출근길 운세만 운영합니다(다른 운세는 숨김)
+
+
 def enabled_cats() -> list:
-    try:
-        keys = json.loads(db.get_setting("enabled_cats_v3", json.dumps(list(CATS))))
-    except Exception:
-        keys = list(CATS)
-    return [k for k in CATS if k in keys]
+    return list(ACTIVE_CATS)
 
 
 def pillar_html(label, p) -> str:
@@ -309,7 +308,11 @@ IMMERSIVE_CSS = """
 [data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"]{display:none !important}
 [data-testid="stMainBlockContainer"],.block-container{padding:0 !important;max-width:100% !important}
 .st-key-intro_wrap video,.st-key-intro_wrap .intro-img{position:fixed !important;inset:0;width:100vw !important;height:100dvh !important;object-fit:cover;object-position:center 20%;z-index:1;background:#000}
-.st-key-intro_go{position:fixed !important;left:6%;width:88% !important;bottom:84px;z-index:5}
+.st-key-intro_wrap video{pointer-events:none !important}
+.st-key-intro_wrap video::-webkit-media-controls,.st-key-intro_wrap video::-webkit-media-controls-enclosure,.st-key-intro_wrap video::-webkit-media-controls-panel,.st-key-intro_wrap video::-webkit-media-controls-overlay-play-button,.st-key-intro_wrap video::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none !important;opacity:0 !important}
+.st-key-intro_wrap [data-testid="stVideo"],.st-key-intro_wrap [data-testid="stElementContainer"]{margin:0 !important;padding:0 !important}
+.st-key-intro_go,.st-key-intro_go *{pointer-events:auto !important}
+.st-key-intro_go{position:fixed !important;left:6%;width:88% !important;bottom:48px;z-index:50}
 .st-key-intro_go button{height:54px;font-size:18px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 </style>
 """
@@ -328,25 +331,22 @@ def reset_ctx():
 
 def pick_cards():
     st.markdown('<div id="pick"></div>', unsafe_allow_html=True)
-    st.subheader("어떤 운을 보고 싶으신가요?")
-    st.caption("보고 싶은 운세를 고르면, 그 일에 밝은 인물이 대화하듯 풀이해 드려요. 요약은 무료입니다.")
     cats = enabled_cats()
-    for i in range(0, len(cats), 2):
-        cols = st.columns(2)
-        for col, cat in zip(cols, cats[i:i + 2]):
-            p = ch.PERSONAS[cat]
-            with col.container(border=True):
-                st.markdown(
-                    ch.portrait_html(cat, "4 / 3")
-                    + f'<div class="pname">{CATS[cat][1]}</div><div class="ptitle">{p["name"]} · {p["title"]}</div>'
-                    + f'<div class="ptag">{p["tagline"]}</div><span class="price">{won(price_for(cat))}</span> <span class="ptitle">요약 무료</span>',
-                    unsafe_allow_html=True)
-                if st.button("이분께 묻기  →", key=f"pick_{cat}", type="primary", width="stretch"):
-                    reset_ctx()
-                    st.session_state["cat_sel"] = cat
-                    if not user():  # 로그인 전에는 회원가입으로 안내(가입·로그인 후 이 운세가 바로 열림)
-                        go_auth()
-                    st.rerun()
+    for cat in cats:
+        p = ch.PERSONAS[cat]
+        with st.container(border=True):
+            sub = f'<div class="ptitle">{p["name"]}</div>' if not p.get("title") else f'<div class="ptitle">{p["name"]} · {p["title"]}</div>'
+            st.markdown(
+                ch.portrait_html(cat, "4 / 3")
+                + f'<div class="pname">{CATS[cat][1]}</div>{sub}'
+                + f'<div class="ptag">{p["tagline"]}</div><span class="price">{won(price_for(cat))}</span>',
+                unsafe_allow_html=True)
+            if st.button("출근길 운세 확인하기  →", key=f"pick_{cat}", type="primary", width="stretch"):
+                reset_ctx()
+                st.session_state["cat_sel"] = cat
+                if not user():  # 로그인 전에는 회원가입으로 안내(가입·로그인 후 이 운세가 바로 열림)
+                    go_auth()
+                st.rerun()
 
 
 def fortune_view(ctx, cat):
@@ -852,10 +852,8 @@ def admin_page():
 
     with t_set:
         with st.form("settings"):
-            new_prices = {c: st.number_input(f"{CATS[c][1]} 가격 (원)", min_value=0, step=100, value=price_for(c), key=f"pr_{c}") for c in CATS}
+            new_prices = {c: st.number_input(f"{CATS[c][1]} 가격 (원)", min_value=0, step=100, value=price_for(c), key=f"pr_{c}") for c in ACTIVE_CATS}
             new_name = st.text_input("서비스 이름", value=service_name())
-            cats_on = st.multiselect("노출할 운세 카테고리", list(CATS), default=enabled_cats(),
-                                     format_func=lambda k: CATS[k][1])
             has_key = bool(os.environ.get("ANTHROPIC_API_KEY"))
             llm = st.toggle("LLM(Claude) 풀이 사용", value=db.get_setting("use_llm", "0") == "1", disabled=not has_key,
                             help="환경변수 ANTHROPIC_API_KEY가 설정되어야 사용할 수 있습니다. 실패 시 기본 풀이로 대체됩니다.")
@@ -863,7 +861,6 @@ def admin_page():
                 for c, v in new_prices.items():
                     db.set_setting(f"price_{c}", str(int(v)))
                 db.set_setting("service_name", new_name.strip() or "AI 사주")
-                db.set_setting("enabled_cats_v3", json.dumps(cats_on))
                 db.set_setting("use_llm", "1" if (llm and has_key) else "0")
                 st.success("저장했습니다.")
         st.markdown("**사업자 정보** (결제사 심사·전자상거래법상 사이트 하단에 표시)")

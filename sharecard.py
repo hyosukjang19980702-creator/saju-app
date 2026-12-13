@@ -1,4 +1,4 @@
-"""인스타그램 스토리용 운세 카드 이미지(1080×1920 PNG) 생성."""
+"""운세 요약 카드 이미지(1080×1920 PNG) 생성."""
 from __future__ import annotations
 
 import io
@@ -93,8 +93,7 @@ def make_card(*, name: str, date_text: str, gz: str, grade: str, stars: str, sco
     d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=GOLD, width=6)
     d.ellipse([cx - r + 18, cy - r + 18, cx + r - 18, cy + r - 18], outline=(243, 213, 139, 120), width=2)
     _center(d, cy - 150, "오늘의 점수", _font(34, False), CREAM)
-    _center(d, cy - 100, str(score), _font(170), WHITE)
-    _center(d, cy + 70, stars, _font(46), GOLD)
+    _center(d, cy - 90, str(score), _font(170), WHITE)
 
     # 등급 낙관
     f = _font(52)
@@ -120,8 +119,6 @@ def make_card(*, name: str, date_text: str, gz: str, grade: str, stars: str, sco
         fy += 80
 
     _center(d, H - 170, "조선 명리학으로 읽는 오늘", _font(34, False), CREAM)
-    if site:
-        _center(d, H - 115, site, _font(34), GOLD)
 
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "PNG")

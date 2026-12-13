@@ -31,7 +31,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "1.1.2"
+APP_VERSION = "1.1.3"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -408,7 +408,7 @@ def pick_cards():
 
 
 def share_card_block(ctx):
-    """인스타 스토리용 오늘의 운세 카드."""
+    """오늘의 운세 요약 카드."""
     import re
     import myeongri as mr
     import sharecard
@@ -428,11 +428,11 @@ def share_card_block(ctx):
             st.session_state["_card_key"] = key
     except Exception:
         return
-    with st.expander("📸 인스타 스토리용 운세 카드", expanded=False):
+    with st.expander("📜 운세 요약 카드", expanded=False):
         st.image(st.session_state["_card_png"], width=300)
         st.download_button("이미지 저장하기", st.session_state["_card_png"], file_name=f"출근길운세_{d.isoformat()}.png",
                            mime="image/png", type="primary", width="stretch")
-        st.caption("저장한 이미지를 인스타그램 스토리나 카카오톡으로 공유해 보세요.")
+        st.caption("저장한 이미지를 SNS나 카카오톡으로 공유해 보세요.")
 
 
 def fortune_view(ctx, cat):

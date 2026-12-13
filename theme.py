@@ -32,7 +32,17 @@ input,textarea,[data-baseweb="input"] input,[data-baseweb="base-input"] input{co
 input::placeholder,textarea::placeholder{color:#8a7a5a !important;-webkit-text-fill-color:#8a7a5a !important;opacity:1}
 input:-webkit-autofill{-webkit-text-fill-color:#2b2118 !important;box-shadow:0 0 0 1000px var(--paper) inset !important}
 [data-baseweb="select"] *,[data-baseweb="input"] svg{color:#2b2118 !important;fill:#2b2118}
-[data-testid="stExpander"]{border-color:var(--line) !important;background:var(--panel);border-radius:12px}
+[data-testid="stExpander"],[data-testid="stExpander"] details,[data-testid="stExpander"] summary{background:var(--panel) !important;border-color:var(--line) !important;border-radius:12px}
+[data-testid="stExpander"] summary,[data-testid="stExpander"] summary *{color:var(--gold2) !important;fill:var(--gold2) !important}
+[data-testid="stAlert"],[data-testid="stAlertContainer"]{background:rgba(226,184,102,.16) !important;border:1px solid var(--line) !important;border-radius:14px}
+[data-testid="stAlert"] *,[data-testid="stAlertContainer"] *{color:#f6efdc !important}
+[data-testid="stDialog"] [role="dialog"],[data-testid="stModal"] [role="dialog"]{background:#1c2145 !important}
+[data-testid="stDialog"] *:not(button):not(input):not(textarea):not(svg):not(path){color:var(--text)}
+[data-baseweb="popover"] [role="listbox"],[data-baseweb="calendar"]{background:var(--paper) !important}
+[data-baseweb="popover"] *{color:#2b2118 !important}
+[data-testid="stTabs"] [role="tab"] p{color:var(--text) !important}
+[data-testid="stTabs"] [aria-selected="true"] p{color:var(--gold2) !important}
+[data-testid="stForm"]{border-color:var(--line) !important}
 .hero{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);padding:22px 26px 38px;min-height:430px;background-color:#101428}
 .hero .herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 62%}
 .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,9,24,.82) 0%,rgba(7,9,24,.55) 48%,rgba(7,9,24,.12) 100%)}

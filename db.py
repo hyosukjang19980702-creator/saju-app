@@ -490,3 +490,46 @@ def admin_users_df() -> pd.DataFrame:
 
 def event_counts() -> dict:
     return {r["kind"]: r["n"] for r in query("SELECT kind, COUNT(*) AS n FROM events GROUP BY kind")}
+
+
+# ---------- 자동 로그인(브라우저 쿠키) ----------
+_tok_ok = False
+TOKEN_DAYS = 30
+
+
+def _ensure_tokens():
+    global _tok_ok
+    if _tok_ok:
+        return
+    execute("CREATE TABLE IF NOT EXISTS auth_tokens(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires_at TEXT NOT NULL)")
+    _tok_ok = True
+
+
+def _th(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def create_auth_token(uid: int) -> str:
+    """로그인 유지용 토큰을 만들고(DB에는 해시만 저장), 원문은 브라우저 쿠키로만 보냅니다."""
+    _ensure_tokens()
+    token = secrets.token_urlsafe(32)
+    exp = (datetime.now(ZoneInfo("Asia/Seoul")) + timedelta(days=TOKEN_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
+    execute("DELETE FROM auth_tokens WHERE expires_at < :n", n=now())
+    execute("INSERT INTO auth_tokens(token_hash,user_id,expires_at) VALUES(:h,:u,:e)", h=_th(token), u=uid, e=exp)
+    return token
+
+
+def user_by_token(token: str):
+    if not token or len(token) < 20:
+        return None
+    _ensure_tokens()
+    r = query_one("SELECT user_id, expires_at FROM auth_tokens WHERE token_hash=:h", h=_th(token))
+    if not r or r["expires_at"] < now():
+        return None
+    return get_active_user(r["user_id"])
+
+
+def delete_auth_token(token: str):
+    if token:
+        _ensure_tokens()
+        execute("DELETE FROM auth_tokens WHERE token_hash=:h", h=_th(token))

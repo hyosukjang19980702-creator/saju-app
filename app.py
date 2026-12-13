@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 import db
 import characters as ch
@@ -30,12 +31,37 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.9.3"
+APP_VERSION = "0.9.5"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
 
 # ---------- 공통 헬퍼 ----------
+def run_js(js: str):
+    """보이지 않는 작은 프레임으로 자바스크립트를 실행합니다(Streamlit 버전에 맞는 방식 사용)."""
+    html = f"<script>{js}</script>"
+    if hasattr(st, "iframe"):
+        st.iframe(html, height=1)
+    else:
+        components.html(html, height=0)
+
+
+def login_user(u):
+    """로그인 처리 + 브라우저에 '로그인 유지' 쿠키를 남기도록 예약합니다."""
+    st.session_state["user"] = u
+    try:
+        st.session_state["_cookie_set"] = db.create_auth_token(u["id"])
+    except Exception:
+        pass
+
+
+def auth_cookie() -> str:
+    try:
+        return st.context.cookies.get("saju_auth", "") or ""
+    except Exception:
+        return ""
+
+
 def user():
     return st.session_state.get("user")
 
@@ -342,8 +368,8 @@ def pick_cards():
             sub = f'<div class="ptitle">{p["name"]}</div>' if not p.get("title") else f'<div class="ptitle">{p["name"]} · {p["title"]}</div>'
             st.markdown(
                 ch.portrait_html(cat, "4 / 3")
-                + f'<div class="pname">{CATS[cat][1]}</div>{sub}'
-                + f'<div class="ptag">{p["tagline"]}</div><span class="price">{won(price_for(cat))}</span>',
+                + f'<div class="pname">{CATS[cat][1]} <span class="price">{won(price_for(cat))}</span></div>{sub}'
+                + f'<div class="ptag">{p["tagline"]}</div>',
                 unsafe_allow_html=True)
             if st.button("출근길 운세 확인하기  →", key=f"pick_{cat}", type="primary", width="stretch"):
                 reset_ctx()
@@ -525,7 +551,7 @@ def verify_panel(email: str):
             u = db.get_user_by_email(email)
             db.log_event("signup", u["id"])
             st.session_state.pop("verify_email", None)
-            st.session_state["user"] = u
+            login_user(u)
             st.switch_page(PAGES["home"])
         else:
             st.error(err)
@@ -597,7 +623,7 @@ def auth_page():
             else:
                 status, u = db.login(email, pw)
                 if status == "ok":
-                    st.session_state["user"] = u
+                    login_user(u)
                     st.session_state["fails"] = 0
                     st.switch_page(PAGES["home"])
                 elif status == "unverified":  # 가입은 했지만 메일 인증을 끝내지 않음
@@ -759,6 +785,8 @@ def mypage():
                     except ValueError as e:
                         st.error(str(e))
                     else:
+                        db.delete_auth_token(auth_cookie())
+                        st.session_state["_cookie_clear"] = True
                         for k in ("user", "ctx", "verify_email", "reset_email"):
                             st.session_state.pop(k, None)
                         st.session_state["flash"] = "회원 탈퇴가 완료되었습니다. 이용해 주셔서 감사합니다."
@@ -950,6 +978,15 @@ PAGES["legal"] = st.Page(legal_page, title="약관·정책", icon="📄", url_pa
 
 handle_payment_return()  # 결제창에서 돌아온 경우 처리(로그인 복원 포함)
 
+if not user() and not st.session_state.get("_auth_checked"):
+    st.session_state["_auth_checked"] = True
+    try:  # 이전에 로그인 유지 쿠키가 있으면 자동 로그인
+        _auto = db.user_by_token(auth_cookie())
+        if _auto:
+            st.session_state["user"] = _auto
+    except Exception:
+        pass
+
 u = user()
 nav = [PAGES["home"], PAGES["legal"]]
 if u:
@@ -976,10 +1013,22 @@ with st.sidebar:
         st.divider()
         st.page_link(PAGES["my"], label=f"{u['name']}님", icon="👤", width="stretch")  # 누르면 마이페이지
         if st.button("로그아웃", width="stretch"):
+            try:
+                db.delete_auth_token(auth_cookie())
+            except Exception:
+                pass
+            st.session_state["_cookie_clear"] = True
             st.session_state.pop("user", None)
             reset_ctx()
             st.rerun()
     st.caption(f"v{APP_VERSION}")
+
+_tok = st.session_state.pop("_cookie_set", None)
+if _tok:
+    run_js("try{var p=window.parent;p.document.cookie='saju_auth=" + _tok +
+           "; max-age=2592000; path=/; SameSite=Lax'+(p.location.protocol==='https:'?'; Secure':'');}catch(e){}")
+if st.session_state.pop("_cookie_clear", False):
+    run_js("try{var p=window.parent;p.document.cookie='saju_auth=; max-age=0; path=/; SameSite=Lax';}catch(e){}")
 
 pg.run()
 footer()

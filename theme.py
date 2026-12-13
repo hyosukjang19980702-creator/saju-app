@@ -12,6 +12,7 @@ html, body, [class*="css"], .stApp, .stMarkdown, button, input, textarea, label{
 .stApp [data-testid="stCaptionContainer"]{color:var(--muted)}
 [data-testid="stAppViewContainer"]::before{content:"";display:block;height:8px;background:linear-gradient(90deg,#8c2f23 0 20%,#2f6b5a 20% 40%,#c9a24a 40% 60%,#2f5d8c 60% 80%,#8c2f23 80%)}
 [data-testid="stHeader"]{background:transparent}
+[data-testid="stToolbar"],[data-testid="stToolbarActions"],[data-testid="stToolbarActionButton"],[data-testid="stMainMenu"],[data-testid="stAppDeployButton"],.stAppDeployButton,[data-testid="stStatusWidget"]{display:none !important;visibility:hidden !important}
 [data-testid="stSidebar"]{background:#12163a;border-right:1px solid var(--line)}
 h1,h2,h3,h4{color:var(--gold2) !important}
 a{color:var(--gold) !important}

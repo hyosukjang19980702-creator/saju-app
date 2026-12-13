@@ -31,7 +31,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -49,6 +49,8 @@ def run_js(js: str):
 def login_user(u):
     """로그인 처리 + 브라우저에 '로그인 유지' 쿠키를 남기도록 예약합니다."""
     st.session_state["user"] = u
+    st.session_state.pop("intro_done", None)  # 가입·로그인 직후에는 소개 영상부터 다시 보여 줍니다
+    st.session_state.pop("ctx", None)
     try:
         st.session_state["_cookie_set"] = db.create_auth_token(u["id"])
     except Exception:

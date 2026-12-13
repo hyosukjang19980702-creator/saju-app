@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.9.2"
+APP_VERSION = "0.9.3"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -312,6 +312,8 @@ IMMERSIVE_CSS = """
 .st-key-intro_wrap video::-webkit-media-controls,.st-key-intro_wrap video::-webkit-media-controls-enclosure,.st-key-intro_wrap video::-webkit-media-controls-panel,.st-key-intro_wrap video::-webkit-media-controls-overlay-play-button,.st-key-intro_wrap video::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none !important;opacity:0 !important}
 .st-key-intro_wrap [data-testid="stVideo"],.st-key-intro_wrap [data-testid="stElementContainer"]{margin:0 !important;padding:0 !important}
 .st-key-intro_go,.st-key-intro_go *{pointer-events:auto !important}
+.st-key-back_main{position:fixed !important;top:14px;left:14px;width:auto !important;z-index:60}
+.st-key-back_main button{background:rgba(0,0,0,.45) !important;border:1px solid rgba(255,255,255,.55) !important;color:#fff !important;padding:6px 16px;backdrop-filter:blur(4px)}
 .st-key-intro_go{position:fixed !important;left:6%;width:88% !important;bottom:48px;z-index:50}
 .st-key-intro_hint{position:fixed !important;left:0;width:100% !important;bottom:20px;z-index:50;text-align:center}
 .st-key-intro_hint p{color:rgba(255,255,255,.42) !important;font-size:12.5px;margin:0;text-shadow:0 1px 6px rgba(0,0,0,.6)}
@@ -391,7 +393,7 @@ def home():
         st.caption(itp.DISCLAIMER)
         return
 
-    if st.button("← 다른 운세 고르기", key="back_main"):
+    if st.button("← 돌아가기", key="back_main"):
         reset_ctx()
         st.session_state["cat_sel"] = None
         st.rerun()

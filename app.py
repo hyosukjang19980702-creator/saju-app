@@ -31,7 +31,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.1.2"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -49,7 +49,10 @@ def run_js(js: str):
 def login_user(u):
     """로그인 처리 + 브라우저에 '로그인 유지' 쿠키를 남기도록 예약합니다."""
     st.session_state["user"] = u
-    st.session_state.pop("intro_done", None)  # 가입·로그인 직후에는 소개 영상부터 다시 보여 줍니다
+    if st.session_state.pop("_skip_intro_after_auth", False):
+        st.session_state["intro_done"] = True  # 영상을 보고 '운세 확인하기'로 가입한 경우: 바로 풀이
+    else:
+        st.session_state.pop("intro_done", None)  # 그 밖의 로그인 직후에는 소개 영상부터
     st.session_state.pop("ctx", None)
     try:
         st.session_state["_cookie_set"] = db.create_auth_token(u["id"])
@@ -401,8 +404,6 @@ def pick_cards():
             if st.button("출근길 운세 확인하기  →", key=f"pick_{cat}", type="primary", width="stretch"):
                 reset_ctx()
                 st.session_state["cat_sel"] = cat
-                if not user():  # 로그인 전에는 회원가입으로 안내(가입·로그인 후 이 운세가 바로 열림)
-                    go_auth()
                 st.rerun()
 
 
@@ -467,8 +468,8 @@ def home():
     sel = st.session_state.get("cat_sel")
     if sel not in cats:
         sel = None
-    if sel and not user():
-        go_auth()
+    if sel and not user() and (st.session_state.get("intro_done") or not (ch.custom_video(sel) or ch.custom_image(sel))):
+        go_auth()  # 소개 영상을 본 뒤(운세 확인하기)에만 회원가입으로 안내
 
     if not sel:
         st.markdown(theme.hero_html(service_name(), ch.hero_uri()), unsafe_allow_html=True)
@@ -493,6 +494,9 @@ def home():
                 st.markdown(f'<img class="intro-img" src="{ch._image_uri(*img)}"/>', unsafe_allow_html=True)
         if st.button("운세 확인하기", key="intro_go", type="primary", width="stretch"):
             st.session_state["intro_done"] = True
+            if not user():  # 비회원은 여기서 회원가입으로, 가입 뒤에는 영상 없이 바로 풀이
+                st.session_state["_skip_intro_after_auth"] = True
+                go_auth()
             st.rerun()
         if vid:
             with st.container(key="intro_hint"):

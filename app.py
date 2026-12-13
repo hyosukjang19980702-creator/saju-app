@@ -30,7 +30,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.9.2"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -313,6 +313,8 @@ IMMERSIVE_CSS = """
 .st-key-intro_wrap [data-testid="stVideo"],.st-key-intro_wrap [data-testid="stElementContainer"]{margin:0 !important;padding:0 !important}
 .st-key-intro_go,.st-key-intro_go *{pointer-events:auto !important}
 .st-key-intro_go{position:fixed !important;left:6%;width:88% !important;bottom:48px;z-index:50}
+.st-key-intro_hint{position:fixed !important;left:0;width:100% !important;bottom:20px;z-index:50;text-align:center}
+.st-key-intro_hint p{color:rgba(255,255,255,.42) !important;font-size:12.5px;margin:0;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .st-key-intro_go button{height:54px;font-size:18px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 </style>
 """
@@ -384,7 +386,7 @@ def home():
         go_auth()
 
     if not sel:
-        st.markdown(theme.hero_html(service_name()), unsafe_allow_html=True)
+        st.markdown(theme.hero_html(service_name(), ch.hero_uri()), unsafe_allow_html=True)
         pick_cards()
         st.caption(itp.DISCLAIMER)
         return
@@ -407,6 +409,9 @@ def home():
         if st.button("운세 확인하기", key="intro_go", type="primary", width="stretch"):
             st.session_state["intro_done"] = True
             st.rerun()
+        if vid:
+            with st.container(key="intro_hint"):
+                st.markdown("(사운드를 들으려면 소리를 켜주세요)")
         return
 
     p = ch.PERSONAS[sel]

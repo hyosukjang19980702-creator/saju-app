@@ -62,7 +62,7 @@ PERSONAS = {
         "outro": "재목은 쓰임을 만나야 빛나는 법이오. 때를 놓치지 말고 나아가시오.",
     },
     "commute": {
-        "name": "집현전 학사 윤서", "title": "", "emoji": "🏯", "style": "hao",
+        "name": "집현전 학사 윤서", "title": "명리학 연구 27년차", "emoji": "🏯", "style": "hao",
         "tagline": "오늘 하루 출근길의 기운을 미리 읽어 드리겠소.",
         "greet": "{who}, 이른 걸음이시오. 집현전에서 밤새 천문과 역서를 살피던 내가 오늘 하루의 기운을 일러 드리겠소.",
         "head": "오늘은 **{gz}일**, 그대에게는 **{head}**이오.",
@@ -186,3 +186,17 @@ def avatar_html(cat: str, size: int = 52) -> str:
     inner = (f'<img src="{_image_uri(*img)}" style="width:100%;height:100%;object-fit:cover;object-position:top"/>'
              if img else _svg(cat))
     return f'<div class="ava" style="width:{size}px;height:{size}px">{inner}</div>'
+
+
+@lru_cache(maxsize=2)
+def _hero_uri(path: str, mtime: float) -> str:
+    return "data:image/jpeg;base64," + base64.b64encode(Path(path).read_bytes()).decode()
+
+
+def hero_uri():
+    """첫 화면 소개 배경(hero.jpg). static 폴더 또는 저장소 맨 바깥에서 찾습니다."""
+    for base in (Path(__file__).parent / "static", Path(__file__).parent):
+        p = base / "hero.jpg"
+        if p.exists():
+            return _hero_uri(str(p), p.stat().st_mtime)
+    return None

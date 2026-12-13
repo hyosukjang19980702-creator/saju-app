@@ -1,3 +1,4 @@
+from __future__ import annotations
 """조선시대 컨셉 테마(CSS)와 히어로 영역 HTML."""
 
 CSS = """
@@ -24,18 +25,17 @@ div[data-testid="stVerticalBlockBorderWrapper"]{border-color:var(--line) !import
 [data-baseweb="input"],[data-baseweb="select"]>div,textarea{background:#fff !important;border-color:var(--line) !important;color:#2b2118 !important}
 input,textarea{color:#2b2118 !important;-webkit-text-fill-color:#2b2118 !important}
 [data-testid="stExpander"]{border-color:var(--line) !important;background:rgba(255,252,244,.9);border-radius:12px}
-.hero{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);padding:20px 24px 34px;min-height:380px;
- background:radial-gradient(500px 260px at 85% 8%,#ffe9b8 0%,transparent 65%),linear-gradient(180deg,#fff4d9 0%,#f6dfb0 60%,#e9c98a 100%)}
-.hero .moon{position:absolute;top:26px;right:30px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffdf2,#f3d98f 75%);box-shadow:0 0 30px 8px rgba(255,214,120,.5)}
-.hero .roof{position:absolute;right:-20px;bottom:0;width:62%;opacity:.85}
+.hero{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);padding:22px 26px 38px;min-height:430px;background-color:#101428}
+.hero .herobg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 62%}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,9,24,.82) 0%,rgba(7,9,24,.55) 48%,rgba(7,9,24,.12) 100%)}
 .brand{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
-.brand .t{font-size:28px;font-weight:700;color:#5a3a0c}
-.brand .s{font-size:13px;color:#8a5f1d}
-.hero .copy{position:relative;z-index:2;margin-top:34px;max-width:560px}
-.hero .kick{font-size:15px;color:#5f4a2a;margin-bottom:6px}
-.hero .big{font-size:42px;line-height:1.2;font-weight:700;color:#3a2812}
-.hero .big em{font-style:normal;color:#a8581a}
-.hero .sub{margin-top:14px;font-size:14px;line-height:1.8;color:#5f4a2a}
+.brand .t{font-size:28px;font-weight:700;color:#fff2d0}
+.brand .s{font-size:13px;color:#e8cf98}
+.hero .copy{position:relative;z-index:2;margin-top:42px;max-width:540px}
+.hero .kick{font-size:15px;color:#f0e4c8;margin-bottom:8px;line-height:1.6}
+.hero .big{font-size:38px;line-height:1.28;font-weight:700;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.hero .big em{font-style:normal;color:#f3d58b}
+.hero .sub{margin-top:16px;font-size:14px;line-height:1.85;color:#eadfc8}
 .portrait{width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#efe2c4}
 .portrait svg,.portrait img{display:block;width:100%;height:100%}
 .pname{font-size:19px;font-weight:700;color:var(--gold2);margin:10px 0 0}
@@ -50,7 +50,7 @@ input,textarea{color:#2b2118 !important;-webkit-text-fill-color:#2b2118 !importa
 .chat-bubble{display:inline-block;max-width:100%;background:#fff;border:1px solid var(--line);color:#33250f;border-radius:4px 16px 16px 16px;padding:12px 15px;line-height:1.75;font-size:15px;box-shadow:0 2px 8px rgba(120,90,30,.12)}
 .chat-bubble b{color:#8a2a1a}
 .lock{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px}
-@media (max-width:640px){.hero .big{font-size:32px}.hero .roof{width:90%}}
+@media (max-width:640px){.hero{min-height:400px}.hero .herobg{object-position:78% 60%}.hero::before{background:linear-gradient(180deg,rgba(7,9,24,.78) 0%,rgba(7,9,24,.6) 60%,rgba(7,9,24,.35) 100%)}.hero .big{font-size:29px}}
 </style>
 """
 
@@ -58,17 +58,17 @@ ROOF = ('<svg class="roof" viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/s
         '<path d="M20 120 Q120 100 200 70 Q280 100 380 120 L380 140 L20 140Z"/><path d="M60 100 Q200 60 340 100 L330 112 Q200 78 70 112Z"/>'
         '<rect x="90" y="112" width="220" height="28"/></g><g fill="#f6dfb0" opacity=".8"><rect x="120" y="118" width="14" height="18"/><rect x="190" y="118" width="14" height="18"/><rect x="260" y="118" width="14" height="18"/></g></svg>')
 
-EMBLEM = ('<svg width="52" height="52" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#a8742a" stroke-width="1.6">'
-          '<circle cx="32" cy="32" r="29"/><path d="M32 8 L40 28 L58 28 L44 40 L50 58 L32 46 L14 58 L20 40 L6 28 L24 28Z"/><circle cx="32" cy="32" r="5" fill="#a8742a"/></svg>')
+EMBLEM = ('<svg width="52" height="52" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#e8cf98" stroke-width="1.6">'
+          '<circle cx="32" cy="32" r="29"/><path d="M32 8 L40 28 L58 28 L44 40 L50 58 L32 46 L14 58 L20 40 L6 28 L24 28Z"/><circle cx="32" cy="32" r="5" fill="#e8cf98"/></svg>')
 
 
-def hero_html(service: str) -> str:
-    return (f'<div class="hero"><div class="moon"></div>{ROOF}'
+def hero_html(service: str, bg: str | None = None) -> str:
+    img = f'<img class="herobg" src="{bg}"/>' if bg else ""
+    return (f'<div class="hero">{img}'
             f'<div class="brand">{EMBLEM}<div><div class="t">{service}</div><div class="s">조선 명리학으로 풀어내는 당신의 운명</div></div></div>'
-            '<div class="copy"><div class="kick">조선시대 천문학과 고서에서 찾은</div>'
-            '<div class="big">AI가 풀어낸<br><em>당신의 사주</em></div>'
-            '<div class="sub">천문과 고전의 지혜에,<br>AI의 정밀한 해석을 더한<br>프리미엄 운세 서비스</div>'
-            '</div></div>')
+            '<div class="copy"><div class="kick">오늘이 막막하고, 마음이 지칠 때</div>'
+            '<div class="big">조선의 명리학이<br><em>당신의 하루</em>를<br>읽어 드립니다</div>'
+            '<div class="sub">천문과 고서에 담긴 지혜로,<br>나의 사주에 꼭 맞는 오늘의 이야기를<br>출근길 운세로 확인해 보세요.</div></div></div>')
 
 
 FEATURES = ""

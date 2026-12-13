@@ -119,6 +119,8 @@ def compute_chart(y, m, d, hour=None, minute=0, gender="여성", calendar="양�
         "group_counts": counts, "dom_group": dom, "strength": strength,
         "year_luck": year_luck, "spouse_group": spouse_group, "spouse_count": counts[spouse_group],
         "gender": gender,
+        "birth": {"y": solar.getYear(), "m": solar.getMonth(), "d": solar.getDay(),
+                  "hh": solar.getHour(), "mm": solar.getMinute(), "gender": gender, "known_time": known},
     }
 
 

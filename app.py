@@ -31,7 +31,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "1.0.4"
+APP_VERSION = "1.1.1"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -232,6 +232,12 @@ def guest_result_block():
 def handle_payment_return():
     """토스페이먼츠 결제 후 돌아온 요청 처리: 금액 검증 → 서버 승인 → 풀이 생성 → 주문 완료."""
     qp = st.query_params
+    if qp.get("go") in CATS:  # 소개 홈페이지에서 운세를 눌러 들어온 경우: 바로 그 운세(소개 영상)로
+        st.session_state.pop("intro_done", None)
+        st.session_state.pop("ctx", None)
+        st.session_state["cat_sel"] = qp.get("go")
+        st.query_params.clear()
+        return
     if qp.get("view"):  # 비회원 주문 열람 링크
         st.session_state["guest_view"] = {"no": qp.get("view", ""), "t": qp.get("t", "")}
         st.query_params.clear()
@@ -400,6 +406,34 @@ def pick_cards():
                 st.rerun()
 
 
+def share_card_block(ctx):
+    """인스타 스토리용 오늘의 운세 카드."""
+    import re
+    import myeongri as mr
+    import sharecard
+    d = fortune.today_kst()
+    try:
+        t = mr.daily(ctx["chart"], d, ctx["chart"].get("birth"))
+        g, stars = mr.grade(t["score"])
+        e = t["analysis"]["yong"]
+        site = db.get_setting("share_site", "") or re.sub(r"^https?://", "", public_url() or "").rstrip("/")
+        key = f"card:{ctx['key']}:{d.isoformat()}"
+        if st.session_state.get("_card_key") != key:
+            st.session_state["_card_png"] = sharecard.make_card(
+                name=ctx["name"] or "그대", date_text=d.strftime("%Y년 %m월 %d일"), gz=t["gz_ko"],
+                grade=g, stars=stars, score=t["score"], theme=fortune.COMMUTE[t["group"]][0],
+                lucky_color=mr.EL_COLOR[e], lucky_dir=mr.EL_DIR[e],
+                lucky_time=re.sub(r"\(.*?\)", "", mr.EL_HOURS[e]).strip(), site=site, service=service_name())
+            st.session_state["_card_key"] = key
+    except Exception:
+        return
+    with st.expander("📸 인스타 스토리용 운세 카드", expanded=False):
+        st.image(st.session_state["_card_png"], width=300)
+        st.download_button("이미지 저장하기", st.session_state["_card_png"], file_name=f"출근길운세_{d.isoformat()}.png",
+                           mime="image/png", type="primary", width="stretch")
+        st.caption("저장한 이미지를 인스타그램 스토리나 카카오톡으로 공유해 보세요.")
+
+
 def fortune_view(ctx, cat):
     p = ch.PERSONAS[cat]
     icon, label = CATS[cat]
@@ -411,6 +445,8 @@ def fortune_view(ctx, cat):
     order = db.find_order(u["id"], okey, cat) if u else None
     if order:
         render_content(cat, order["content"])
+        if cat == "commute":
+            share_card_block(ctx)
         return
     msgs = fortune.preview_messages(ctx["chart"], cat, ctx["name"])
     st.markdown(fortune.bubbles_html(cat, msgs), unsafe_allow_html=True)
@@ -907,6 +943,7 @@ def admin_page():
         with st.form("settings"):
             new_prices = {c: st.number_input(f"{CATS[c][1]} 가격 (원)", min_value=0, step=100, value=price_for(c), key=f"pr_{c}") for c in ACTIVE_CATS}
             new_name = st.text_input("서비스 이름", value=service_name())
+            share_site = st.text_input("공유 카드에 넣을 사이트 주소 (예: cheonsang.kr)", value=db.get_setting("share_site", ""))
             has_key = bool(os.environ.get("ANTHROPIC_API_KEY"))
             llm = st.toggle("LLM(Claude) 풀이 사용", value=db.get_setting("use_llm", "0") == "1", disabled=not has_key,
                             help="환경변수 ANTHROPIC_API_KEY가 설정되어야 사용할 수 있습니다. 실패 시 기본 풀이로 대체됩니다.")
@@ -914,6 +951,7 @@ def admin_page():
                 for c, v in new_prices.items():
                     db.set_setting(f"price_{c}", str(int(v)))
                 db.set_setting("service_name", new_name.strip() or "AI 사주")
+                db.set_setting("share_site", share_site.strip())
                 db.set_setting("use_llm", "1" if (llm and has_key) else "0")
                 st.success("저장했습니다.")
         st.markdown("**사업자 정보** (결제사 심사·전자상거래법상 사이트 하단에 표시)")

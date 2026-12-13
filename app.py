@@ -31,7 +31,7 @@ def _init_db():
 
 _init_db()
 
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 CATS = itp.CATEGORIES
 PAGES: dict = {}
 
@@ -303,6 +303,25 @@ def handle_payment_return():
 
 
 # ---------- 홈 ----------
+class _BD:
+    def __init__(self, y, m, d):
+        self.year, self.month, self.day = y, m, d
+
+
+def birth_select(key: str, y: int = 1995, m: int = 1, d: int = 1) -> _BD:
+    """생년월일 선택(년·월·일 목록). 1920년생부터 고를 수 있습니다."""
+    years = list(range(date.today().year, 1919, -1))
+    st.markdown("생년월일")
+    c1, c2, c3 = st.columns([1.4, 1, 1])
+    yy = c1.selectbox("년", years, index=years.index(y) if y in years else years.index(1995), key=f"{key}_y",
+                      format_func=lambda v: f"{v}년", label_visibility="collapsed")
+    mm = c2.selectbox("월", list(range(1, 13)), index=m - 1, key=f"{key}_m",
+                      format_func=lambda v: f"{v}월", label_visibility="collapsed")
+    dd = c3.selectbox("일", list(range(1, 32)), index=d - 1, key=f"{key}_d",
+                      format_func=lambda v: f"{v}일", label_visibility="collapsed")
+    return _BD(yy, mm, dd)
+
+
 def load_profile(uid: int):
     """내 정보 불러오기. DB에 저장 칸이 아직 없으면 추가한 뒤 다시 시도하고, 그래도 안 되면 None."""
     try:
@@ -473,8 +492,7 @@ def home():
                 c1, c2 = st.columns(2)
                 gender = c1.radio("성별", ["여성", "남성"], horizontal=True)
                 cal = c2.radio("달력", ["양력", "음력"], horizontal=True)
-                bd = st.date_input("생년월일", value=date(1995, 1, 1), min_value=date(1920, 1, 1),
-                                   max_value=date.today(), format="YYYY/MM/DD")
+                bd = birth_select("bf")
                 leap = st.checkbox("음력 윤달")
                 unknown = st.checkbox("태어난 시간을 몰라요")
                 bt = st.time_input("태어난 시간", value=time(12, 0), step=60)
@@ -646,8 +664,7 @@ def auth_page():
             c1, c2 = st.columns(2)
             su_gender = c1.radio("성별", ["여성", "남성"], horizontal=True, key="su_gender")
             su_cal = c2.radio("달력", ["양력", "음력"], horizontal=True, key="su_cal")
-            su_bd = st.date_input("생년월일", value=date(1995, 1, 1), min_value=date(1920, 1, 1),
-                                  max_value=date.today(), format="YYYY/MM/DD", key="su_bd")
+            su_bd = birth_select("su_bd")
             su_leap = st.checkbox("음력 윤달", key="su_leap")
             su_unknown = st.checkbox("태어난 시간을 몰라요", key="su_unknown")
             su_bt = st.time_input("태어난 시간", value=time(12, 0), step=60, key="su_bt")
@@ -698,8 +715,7 @@ def mypage():
             c1, c2 = st.columns(2)
             p_gender = c1.radio("성별", ["여성", "남성"], index=["여성", "남성"].index(pf.get("gender", "여성")), horizontal=True)
             p_cal = c2.radio("달력", ["양력", "음력"], index=["양력", "음력"].index(pf.get("cal", "양력")), horizontal=True)
-            p_bd = st.date_input("생년월일", value=date(pf.get("y", 1995), pf.get("m", 1), pf.get("d", 1)),
-                                 min_value=date(1920, 1, 1), max_value=date.today(), format="YYYY/MM/DD")
+            p_bd = birth_select("pf_bd", pf.get("y", 1995), pf.get("m", 1), pf.get("d", 1))
             p_leap = st.checkbox("음력 윤달", value=pf.get("leap", False))
             p_unknown = st.checkbox("태어난 시간을 몰라요", value=pf.get("unknown", False))
             p_bt = st.time_input("태어난 시간", value=time(pf.get("hh", 12), pf.get("mm", 0)), step=60)

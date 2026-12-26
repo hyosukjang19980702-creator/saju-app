@@ -171,7 +171,7 @@ def pay_dialog(cat: str):
     with st.container(border=True):
         st.markdown(legal.REFUND_SUMMARY.replace("{phone}", biz("biz_phone") or "고객센터"))
         st.caption("전체 내용은 화면 하단의 '환불정책'에서 확인하실 수 있습니다.")
-    agree = st.checkbox("위 환불 안내를 확인했으며, 디지털 콘텐츠 제공 개시 후 청약철회가 제한됨에 동의합니다.")
+    agree = st.checkbox("위 안내를 확인했으며, 디지털 콘텐츠 특성상 교환이 제한되고 제공 개시 후 단순 변심에 의한 청약철회·환불이 제한됨에 동의합니다.")
 
     def new_order():
         uid = u["id"] if u else db.create_guest_user()

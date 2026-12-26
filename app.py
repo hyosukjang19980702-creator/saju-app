@@ -669,9 +669,13 @@ def auth_page():
 
     st.title("🔑 로그인 / 회원가입")
     notice()
-    tab_in, tab_up, tab_pw = st.tabs(["로그인", "회원가입", "비밀번호 찾기"])
+    # st.tabs 는 버튼을 누르면 화면이 다시 그려질 때 첫 번째 탭(로그인)으로 돌아가 버립니다.
+    # 오류 메시지는 '회원가입' 칸에 그려졌는데 화면은 '로그인'을 보여주던 원인입니다.
+    # 선택한 메뉴를 session_state 에 저장하는 radio 로 바꿔서 그 자리에 머물게 합니다.
+    sel = st.radio("메뉴", ["로그인", "회원가입", "비밀번호 찾기"], horizontal=True,
+                   key="auth_tab", label_visibility="collapsed")
 
-    with tab_in:
+    if sel == "로그인":
         with st.form("login"):
             email = st.text_input("이메일")
             pw = st.text_input("비밀번호", type="password")
@@ -696,7 +700,7 @@ def auth_page():
                     st.session_state["fails"] = fails + 1
                     st.error("이메일 또는 비밀번호가 올바르지 않습니다.")
 
-    with tab_up:
+    elif sel == "회원가입":
         with st.form("signup"):
             email = st.text_input("이메일", key="su_email")
             name = st.text_input("이름", key="su_name", max_chars=20)
@@ -738,7 +742,7 @@ def auth_page():
                     st.session_state["auth_notice"] = send_code(u["email"], "signup")
                     st.rerun()
 
-    with tab_pw:
+    else:
         reset_tab()
 
 
